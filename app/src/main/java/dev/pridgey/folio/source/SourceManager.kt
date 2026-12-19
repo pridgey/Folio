@@ -127,7 +127,8 @@ class SourceManager(
 
     private fun worthHealing(e: Exception): Boolean = when {
         e is UnknownHostException -> false
-        e is HttpException && e.code == 404 -> false
+        // A 404 can mean the site moved its API (MangaFire's /api → /api/v2 in Dec 2026), which only a
+        // newer extension fixes. heal() is rate limited per package, so a title that's truly gone is cheap.
         e is SourceUnavailableException -> false
         e.message?.contains("captcha", true) == true -> false
         e.message?.contains("checking that you're human") == true -> false
